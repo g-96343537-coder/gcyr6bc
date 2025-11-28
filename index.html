@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>六年级语文练习</title>
+<style>
+  :root{
+    --card-bg: rgba(255,255,255,0.95);
+    --text:#4a2c2a;
+    --blue:#64b5f6;
+    --green:#81c784;
+    --red:#e57373;
+  }
+  body{
+    margin:0;padding:0;
+    font-family:'Ma Shan Zheng','Comic Neue','Microsoft YaHei',sans-serif;
+    background-size:cover;background-position:center;
+    background-image:url('https://wallpaper.dog/large/20523548.jpg');
+    color:var(--text);
+    min-height:100vh;
+  }
+  h1{text-align:center;color:#ff7043;text-shadow:2px 2px 0 #ffe0b2;margin:16px 0 6px;font-size:2rem}
+  .wrap{max-width:820px;margin:auto;padding:12px}
+  .card{
+    background:var(--card-bg);
+    border-radius:20px;
+    padding:18px;
+    margin:16px auto;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+    transition:transform 260ms ease;
+  }
+  .card:hover{transform:translateY(-6px)}
+  .q{font-size:1.3rem;margin-bottom:12px}
+  .choices{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .choice{
+    min-width:120px;
+    padding:10px 16px;
+    border:none;border-radius:16px;
+    font-size:1rem;
+    cursor:pointer;
+    color:#3e2723;
+    background:linear-gradient(to bottom,#fff3e0,#ffe0b2);
+    box-shadow:0 6px 0 rgba(0,0,0,0.12);
+    transition:transform .2s, background .2s;
+  }
+  .choice:hover{transform:translateY(-3px)}
+  .choice.correct{background:linear-gradient(to bottom,#a5d6a7,#66bb6a);color:#1b5e20}
+  .choice.wrong{background:linear-gradient(to bottom,#ef9a9a,#e57373);color:#b71c1c}
+  .result{margin-top:20px;font-weight:bold;font-size:1.2rem;text-align:center}
+  @keyframes flashGreen{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .correct-flash{animation:flashGreen 700ms ease;}
+</style>
+</head>
+<body>
+  <h1>🌈 六年级成语练习（共 20 题）</h1>
+  <div class="wrap">
+    <div id="pageArea"></div>
+    <div class="result" id="score">🌟 正确：0 / 已答：0</div>
+  </div>
+
+<script>
+const questions = [
+  {q:'遇到不明白的问题时，我们应该发扬______的精神，主动向老师或同学请教。',
+   o:['不耻下问','自以为是','闭门造车','孤陋寡闻'], a:0},
+
+  {q:'读书如果只是______，而不去深入理解其中的含义，是学不到真本领的。',
+   o:['滚瓜烂熟','囫囵吞枣','倒背如流','融会贯通'], a:1},
+
+  {q:'面对突发状况，班长表现得______，指挥同学们有序地疏散到安全的地方。',
+   o:['惊慌失措','从容不迫','手忙脚乱','优柔寡断'], a:1},
+
+  {q:'老师______的一番话，让我深刻反省了自己的错误，决心改过自新。',
+   o:['甜言蜜语','语重心长','胡言乱语','花言巧语'], a:1},
+
+  {q:'这种不文明的现象在社会上已经是______了，大家似乎都见怪不怪。',
+   o:['司空见惯','史无前例','凤毛麟角','绝无仅有'], a:0},
+
+  {q:'为了在这场比赛中脱颖而出，他______地构思了一个非常有创意的作品。',
+   o:['别出心裁','如法炮制','按部就班','墨守成规'], a:0},
+
+  {q:'所谓“______”，我们在事情发生之前就应该做好准备，以免临时慌了手脚。',
+   o:['亡羊补牢','临渴掘井','未雨绸缪','杞人忧天'], a:2},
+
+  {q:'他脾气暴躁，经常为了一点小事就______，大家都不敢靠近他。',
+   o:['和颜悦色','暴跳如雷','心平气和','眉开眼笑'], a:1},
+
+  {q:'听了专家的精彩讲座后，我原本心中的疑问顿时消失，感到______。',
+   o:['执迷不悟','茅塞顿开','一知半解','百思不解'], a:1},
+
+  {q:'做人要______，不要总是为了讨好别人而说些虚假的话。',
+   o:['弄虚作假','实事求是','指鹿为马','口是心非'], a:1},
+
+  {q:'这对双胞胎兄弟非常有默契，简直是______，一个眼神就能明白对方的想法。',
+   o:['同床异梦','貌合神离','心有灵犀','针锋相对'], a:2},
+
+  {q:'经过多年的努力，他终于实现了梦想，真可谓是______啊！',
+   o:['一步登天','苦尽甘来','昙花一现','一落千丈'], a:1},
+
+  {q:'对于别人的冷嘲热讽，他一概______，只是默默地坚持自己的理想。',
+   o:['斤斤计较','置之不理','暴跳如雷','怀恨在心'], a:1},
+
+  {q:'在讨论会上，大家______，各自发表了不同的看法和建议。',
+   o:['众口一词','各抒己见','随波逐流','人云亦云'], a:1},
+
+  {q:'那个嫌犯在警察面前______，说话前后矛盾，立刻引起了警方的怀疑。',
+   o:['对答如流','支吾以对','直言不讳','滔滔不绝'], a:1},
+
+  {q:'这种______的事情竟然发生在我身上，我到现在还觉得莫名其妙。',
+   o:['理所当然','不可思议','意料之中','顺理成章'], a:1},
+
+  {q:'时光飞逝，______，转眼间我们就要小学毕业了。',
+   o:['度日如年','白驹过隙','漫漫长夜','遥遥无期'], a:1},
+
+  {q:'看到儿子不仅没有悔改，反而变本加厉，母亲感到______。',
+   o:['喜出望外','恨铁不成钢','幸灾乐祸','心满意足'], a:1},
+
+  {q:'只要你行得正，坐得端，就不怕别人______。',
+   o:['赞不绝口','说三道四','推心置腹','歌功颂德'], a:1},
+
+  {q:'这件事非常紧急，已经是______了，请大家立刻行动起来！',
+   o:['来日方长','迫在眉睫','慢条斯理','高枕无忧'], a:1}
+];
+
+
+const selected = Array(questions.length).fill(null);
+const answers = Array(questions.length).fill(null);
+const pageArea=document.getElementById('pageArea');
+const scoreEl=document.getElementById('score');
+
+function render(){
+  pageArea.innerHTML='';
+  questions.forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='card';
+    const qText=document.createElement('div');
+    qText.className='q';
+    qText.textContent=`${i+1}. ${q.q}`;
+    card.appendChild(qText);
+
+    const opts=document.createElement('div');
+    opts.className='choices';
+    q.o.forEach((opt,idx)=>{
+      const b=document.createElement('button');
+      b.className='choice';
+      b.textContent=opt;
+      b.addEventListener('click',()=>{
+        if(answers[i]!==null) return;
+        selected[i]=idx;
+        checkAnswer(i,card,opts);
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    pageArea.appendChild(card);
+  });
+}
+
+function checkAnswer(i,card,opts){
+  const q=questions[i];
+  const chosen=selected[i];
+  const btns=opts.querySelectorAll('.choice');
+  btns.forEach(b=>b.disabled=true);
+
+  if(chosen===q.a){
+    btns[chosen].classList.add('correct');
+    answers[i]=true;
+  }else{
+    btns[chosen].classList.add('wrong');
+    const correctBtn=btns[q.a];
+    correctBtn.classList.add('correct-flash');
+    setTimeout(()=>{
+      correctBtn.classList.remove('correct-flash');
+      correctBtn.classList.add('correct');
+    },700);
+    answers[i]=false;
+  }
+  updateScore();
+}
+
+function updateScore(){
+  const correctCount=answers.filter(v=>v===true).length;
+  const answeredCount=answers.filter(v=>v!==null).length;
+  scoreEl.textContent=`🌟 正确：${correctCount} / 已答：${answeredCount}`;
+}
+
+render();
+</script>
+</body>
+</html>
